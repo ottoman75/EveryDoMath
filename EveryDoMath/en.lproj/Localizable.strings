@@ -59,7 +59,10 @@
 "result.leaderboard" = "View Leaderboard";
 "result.play_again" = "Play Again";
 "result.go_home" = "Home";
-"result.share_text" = "EveryDoMath Grade %@ · %d pts! #MathKing #EveryDoMath";
+"result.challenge_done" = "Daily challenge complete!";
+"result.streak_hint" = "One round tomorrow makes it %d days in a row!";
+"result.enable_reminder" = "Parents: turn on reminders";
+"result.share_text" = "%@ Grade %@ · %d pts! #MathEveryDay";
 
 /* Share Card */
 "sharecard.correct_label" = "Correct";
@@ -76,6 +79,7 @@
 
 /* Streak */
 "streak.label" = "%d-day streak";
+"streak.start" = "Play once to start your streak";
 
 /* Number Pad */
 "numpad.fraction_hint" = "Enter as fraction (e.g. 5/6)";
@@ -212,6 +216,8 @@
 "gate.title" = "Parent Check";
 "gate.subtitle" = "This section is for parents.
 Please solve the problem below.";
+"gate.question" = "%@ times %@";
+"gate.numbers_11_19" = "eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen";
 "gate.placeholder" = "Answer";
 "gate.hint" = "Enter digits only";
 "gate.wrong" = "That's not correct. Try the new problem.";

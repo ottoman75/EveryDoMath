@@ -2,7 +2,10 @@ import Foundation
 
 // 학습 목표 모델
 struct LearningGoal: Codable {
-    var dailySessionTarget: Int     // 하루 목표 게임 횟수 (1~5)
+    /// 하루 목표 게임 횟수. 범위는 `GoalSettingsView` 의 Stepper 가 정한다(1~10).
+    /// 모델에 상한 검증이 없으므로 **UI 가 사실**이다 — 주석에 1~5 라고
+    /// 적혀 있었지만 Stepper 는 10 까지 올라가고 그대로 저장된다.
+    var dailySessionTarget: Int
     var gradeTarget: Grade          // 목표 학년
     var reminderHour: Int           // 알림 시각 (시)
     var reminderMinute: Int         // 알림 시각 (분)
