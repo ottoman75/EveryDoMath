@@ -1,0 +1,68 @@
+No ads. No payments. No login. Pick a nickname and you are on the first problem.
+20 problems a round, newly generated every time.
+The parent screen shows accuracy for each operation your child has practiced.
+
+— For the days they refuse to sit down with the workbook —
+
+This app was built for the day the workbook stays closed. It is not a replacement for the workbook. It is the warm-up before going back to it.
+
+■ IT ASKS FOR NOTHING
+
+· No advertising
+· No in-app purchases. Grades 1 through 6 are all free
+· No account, no login. Just a nickname
+· No location, photo, camera or contacts permission
+· No real name, email or phone number
+· Notification permission is not requested up front. Only when a parent turns on study reminders
+
+■ 20 PROBLEMS A ROUND, NEW EVERY TIME
+
+· Pick a grade from 1 to 6 and solve 20 problems. 30 seconds each
+· Problems are generated fresh each round, not drawn from a fixed set
+· Operations build with the grade — grades 1-2 addition and subtraction / grade 3 adds multiplication / grade 4 all four operations / grades 5-6 all four with fractions and decimals
+· Immediate right-or-wrong feedback, with a combo counter for streaks of correct answers
+· Each round ends with a score and an S/A/B/C/D grade
+
+■ PARENTS SEE WHERE IT IS WEAK
+
+· Accuracy for addition, subtraction, multiplication and division — only for what has actually been practiced
+· Rounds played over the last 7 days, as a bar chart
+· Total games, best score, current streak
+· Parents set the daily round target. It starts at 3 and can be changed at any time
+· Study reminders are off by default. Turning them on and setting the time happens only on this screen
+· No subscription, and no separate parent app. It is inside the same app
+· The parent screen opens by reading a two-digit multiplication problem and answering it
+
+■ KEEPING IT GOING
+
+· Daily Challenge — one task a day
+· Streak counter
+· XP, levels and achievement badges
+· Turn a round's result into an image card and share it
+
+■ FRACTIONS AND DECIMALS FOR GRADES 5-6
+
+· Fractions display vertically, with a dedicated fraction and decimal keypad
+· Entry is in improper-fraction form. Mixed numbers (3¾) are not planned
+
+■ TOGETHER
+
+· Global and per-grade leaderboards (top 50)
+· Family leaderboard — form a family group with a 6-digit invite code
+· Leaderboard nicknames are visible to other users. Do not use real names, school names or phone numbers
+· You can report or hide another user's nickname
+
+■ THINGS TO KNOW UP FRONT
+
+· Works on both iPhone and iPad
+· Requires iOS 17.0 or later
+· Leaderboards and family groups need an internet connection. Solving problems does not
+· There are no lessons or explanations. This app drills operations already learned
+· VoiceOver and Dynamic Type are not supported yet
+
+■ SUPPORT
+
+Privacy Policy https://ottoman75.github.io/everydomath-privacy/
+Contact https://ottoman75.github.io/everydomath-privacy/support.html
+
+The app interface supports Korean, English and Japanese.
