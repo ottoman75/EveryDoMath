@@ -16,7 +16,10 @@ final class ScreenshotTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR",
+        // 언어를 고정하지 않는다. 한국어로 박아두면 `-testLanguage en` 으로
+        // 돌려도 한국어 스크린샷이 나온다(실제로 그랬다).
+        app.launchArguments += ["-AppleLanguages", "(\(UITestLabels.language))",
+                                "-AppleLocale", UITestLabels.appleLocale,
                                 "-UITestSeedData"]   // 통계·기록 표본 주입
         app.launch()
     }
@@ -87,22 +90,22 @@ final class ScreenshotTests: XCTestCase {
             dismissKeyboard()
             snap("01_프로필설정")
 
-            let startSetup = app.buttons["시작하기 →"]
+            let startSetup = app.buttons[UITestLabels.setupStart]
             if waitFor(startSetup, 5) { startSetup.tap() }
 
             // 프로필 설정이 통계 0 인 새 프로필을 만들어 시드를 덮어쓴다.
             // 재시작하면 시드가 기존 프로필의 통계만 갱신한다.
-            _ = app.buttons["시작하기"].waitForExistence(timeout: 20)
+            _ = app.buttons[UITestLabels.homeStart].waitForExistence(timeout: 20)
             app.terminate()
             app.launch()
         }
 
         // ── 2. 홈 ──────────────────────────────────────────────
-        let startButton = app.buttons["시작하기"]
+        let startButton = app.buttons[UITestLabels.homeStart]
         XCTAssertTrue(waitFor(startButton, 15), "홈 화면 진입 실패")
         sleep(1)
         // 스크롤하면 콘텐츠가 상태바와 겹친다. 한 화면에 들어가야 한다.
-        XCTAssertTrue(app.buttons["가족 리더보드"].isHittable,
+        XCTAssertTrue(app.buttons[UITestLabels.familyBoard].isHittable,
                       "하단 버튼이 잘렸다 — 홈 레이아웃이 한 화면을 넘는다")
         snap("02_홈")
 
@@ -127,8 +130,8 @@ final class ScreenshotTests: XCTestCase {
         // 몇 문제 풀어 콤보/피드백이 있는 화면을 만든다
         for _ in 0..<3 {
             if app.buttons["7"].exists { app.buttons["7"].tap() }
-            if app.buttons["확인"].exists {
-                app.buttons["확인"].tap()
+            if app.buttons[UITestLabels.gateConfirm].exists {
+                app.buttons[UITestLabels.gateConfirm].tap()
             } else if app.buttons.matching(NSPredicate(format: "label CONTAINS '='")).firstMatch.exists {
                 app.buttons.matching(NSPredicate(format: "label CONTAINS '='")).firstMatch.tap()
             }
@@ -140,15 +143,15 @@ final class ScreenshotTests: XCTestCase {
         // 20문제를 실제로 풀지 않는다. TimerRingView 가 0.1초마다 갱신되어
         // XCUITest 가 앱을 idle 로 보지 못하고 질의마다 정체가 쌓여
         // 타임아웃이 난다(실측 794초 후 실패). 통계는 -UITestSeedData 로 넣는다.
-        let quit = app.buttons["포기"]
+        let quit = app.buttons[UITestLabels.quit]
         if waitFor(quit, 5) {
             quit.tap()
-            let confirm = app.alerts.buttons["포기"]
+            let confirm = app.alerts.buttons[UITestLabels.quit]
             if waitFor(confirm, 5) { confirm.tap() }
         }
 
         // ── 5. 리더보드 ────────────────────────────────────────
-        let leaderboard = app.buttons["리더보드"]
+        let leaderboard = app.buttons[UITestLabels.leaderboard]
         if waitFor(leaderboard, 10) {
             leaderboard.tap()
             sleep(3)
@@ -160,14 +163,14 @@ final class ScreenshotTests: XCTestCase {
         }
 
         // ── 6. 부모 대시보드 (부모 게이트 통과 필요) ────────────
-        let parent = app.buttons["부모 대시보드"]
+        let parent = app.buttons[UITestLabels.parentDashboard]
         if waitFor(parent, 10) {
             parent.tap()
             XCTAssertTrue(passParentGate(), "부모 게이트를 통과하지 못했다")
             sleep(3)
             // 게이트 화면이 아니라 대시보드가 찍혔는지 확인한다.
             // 확인하지 않으면 게이트 화면이 스토어 스크린샷으로 올라간다.
-            XCTAssertFalse(app.staticTexts["보호자 확인"].exists,
+            XCTAssertFalse(app.staticTexts[UITestLabels.gateTitle].exists,
                            "게이트 화면이 남아 있다 — 대시보드에 도달하지 못했다")
             snap("06_부모대시보드")
         }
@@ -180,7 +183,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments += ["-UITestShowResult"]
         app.launch()
 
-        let playAgain = app.buttons["다시 하기"]
+        let playAgain = app.buttons[UITestLabels.playAgain]
         XCTAssertTrue(waitFor(playAgain, 15), "결과 화면 진입 실패")
         // 점수 카운트업 애니메이션이 끝나야 최종 점수가 찍힌다
         sleep(3)
@@ -206,12 +209,12 @@ final class ScreenshotTests: XCTestCase {
 
     /// 포기하고 다시 시작해 새 문제를 뽑는다.
     private func rerollProblem() {
-        let quit = app.buttons["포기"]
+        let quit = app.buttons[UITestLabels.quit]
         guard waitFor(quit, 5) else { return }
         quit.tap()
-        let confirm = app.alerts.buttons["포기"]
+        let confirm = app.alerts.buttons[UITestLabels.quit]
         if waitFor(confirm, 5) { confirm.tap() }
-        let start = app.buttons["시작하기"]
+        let start = app.buttons[UITestLabels.homeStart]
         guard waitFor(start, 10) else { return }
         start.tap()
         _ = waitFor(app.buttons["7"], 15)
@@ -222,13 +225,12 @@ final class ScreenshotTests: XCTestCase {
     /// 화면 문구가 바뀌면 여기도 같이 고쳐야 한다.
     @discardableResult
     private func passParentGate() -> Bool {
-        guard app.staticTexts["보호자 확인"].waitForExistence(timeout: 10) else {
+        guard app.staticTexts[UITestLabels.gateTitle].waitForExistence(timeout: 10) else {
             return true   // 게이트가 없는 빌드
         }
-        let words = ["십": 10, "십일": 11, "십이": 12, "십삼": 13, "십사": 14,
-                     "십오": 15, "십육": 16, "십칠": 17, "십팔": 18, "십구": 19]
+        let words = UITestLabels.gateNumbers
         for text in app.staticTexts.allElementsBoundByIndex where text.exists {
-            let parts = text.label.components(separatedBy: " 곱하기 ")
+            let parts = text.label.components(separatedBy: UITestLabels.gateOperator)
             guard parts.count == 2,
                   let a = words[parts[0].trimmingCharacters(in: .whitespaces)],
                   let b = words[parts[1].trimmingCharacters(in: .whitespaces)] else { continue }
@@ -236,8 +238,8 @@ final class ScreenshotTests: XCTestCase {
             guard field.waitForExistence(timeout: 5) else { return false }
             field.tap()
             field.typeText(String(a * b))
-            app.buttons["확인"].tap()
-            return !app.staticTexts["보호자 확인"].waitForExistence(timeout: 3)
+            app.buttons[UITestLabels.gateConfirm].tap()
+            return !app.staticTexts[UITestLabels.gateTitle].waitForExistence(timeout: 3)
         }
         return false
     }

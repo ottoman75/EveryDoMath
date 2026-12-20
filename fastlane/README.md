@@ -47,6 +47,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ASC API 키로 배포 인증서와 프로비저닝 프로파일을 발급한다
 
+### ios upload_ipa
+
+```sh
+[bundle exec] fastlane ios upload_ipa
+```
+
+이미 만들어 둔 build/EveryDoMath.ipa 를 다시 올린다 (재빌드 없음)
+
 ### ios release
 
 ```sh
