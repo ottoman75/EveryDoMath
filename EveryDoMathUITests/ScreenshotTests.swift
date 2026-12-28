@@ -42,13 +42,16 @@ final class ScreenshotTests: XCTestCase {
 
     /// 키보드를 내린다. 키보드가 올라와 있으면 화면 하단이 통째로 가려진다.
     private func dismissKeyboard() {
-        if app.keyboards.element.exists {
+        if app.keyboards.element.exists, app.buttons["Return"].firstMatch.exists {
             app.buttons["Return"].firstMatch.tap()
         }
-        if app.keyboards.element.exists {
-            // Return 이 없는 키패드는 바깥을 눌러 내린다
-            app.staticTexts.firstMatch.tap()
-        }
+        // 키보드가 있는지 묻지 않고 빈 곳을 누른다. iPad 에서는 XCUITest 가
+        // 키보드를 보지 못해(kAXErrorServerNotFound) `keyboards.element.exists` 가
+        // 키보드가 떠 있어도 false 였다 — 키보드가 화면 절반을 가린 채 찍혔다.
+        // 빈 곳을 누르면 ProfileSetupView 의 onTapGesture 가 포커스를 풀고,
+        // 키보드가 없을 때는 아무 일도 일어나지 않는다. 왼쪽 위 여백은
+        // iPhone·iPad 모두 버튼이 없는 자리다.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.1)).tap()
         sleep(1)
     }
 

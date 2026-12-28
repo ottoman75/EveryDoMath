@@ -45,6 +45,13 @@ shoot() {                     # shoot <device-name> <lang> <prefix>
   echo "── $dev / $lang ──"
   xcrun simctl shutdown "$udid" 2>/dev/null || true
   xcrun simctl erase "$udid"
+  # 앱 언어(-AppleLanguages)만으로는 상태 막대가 바뀌지 않는다. iPad 는
+  # 상태 막대에 날짜와 앱 이름을 띄우므로, 영어 스크린샷에
+  # 「12월 29일 화요일 매일매일 수학」 이 찍혔다. 기기 언어를 맞춘다.
+  xcrun simctl boot "$udid"
+  xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "$lang"
+  xcrun simctl spawn "$udid" defaults write -g AppleLocale "${lang}_$(region "$lang")"
+  xcrun simctl shutdown "$udid"
   rm -rf "$result"
 
   xcodebuild test \
@@ -96,9 +103,11 @@ PY
 }
 
 mkdir -p "$DD"
+# 한 기기만 다시 찍을 때: DEVICES=ipad Scripts/make_screenshots.sh ja
+DEVICES="${DEVICES:-iphone ipad}"
 for lang in "${LOCALES[@]}"; do
-  shoot "$IPHONE" "$lang" ""
-  shoot "$IPAD"   "$lang" "iPad_"
+  [[ " $DEVICES " == *" iphone "* ]] && shoot "$IPHONE" "$lang" ""
+  [[ " $DEVICES " == *" ipad "* ]]   && shoot "$IPAD"   "$lang" "iPad_"
 done
 echo
 echo "=== 결과 ==="
