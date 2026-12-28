@@ -90,6 +90,9 @@ platform :ios do
         provisioningProfiles: { APP_IDENTIFIER => PROFILE_NAME }
       },
       output_directory: "build",
+      # Xcode 와 같은 DerivedData 를 쓰면 빌드 DB 가 잠기고 깨져, 사용자
+      # Xcode 빌드가 실패한 적이 있다. CLI 빌드는 따로 둔다.
+      derived_data_path: "/tmp/everydomath-release-dd",
       clean: true
     )
 
