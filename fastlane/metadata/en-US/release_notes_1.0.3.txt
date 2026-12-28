@@ -1,0 +1,16 @@
+It is clearer now what to do after a round ends.
+
+· The result screen shows your streak right away, and tells you what it becomes if you play one more round tomorrow
+· Completing the Daily Challenge is now announced on the result screen
+· The grade you pick is saved. It used to reset to Grade 1 every time you returned home
+· Tapping the Daily Challenge card starts a round. It did nothing before
+· The streak panel is visible before your first round, too
+· The share message now carries the app's real name. It used to name an app you could not find on the App Store
+
+Parent screen
+· Fixed reminders never arriving if you left without tapping Save. Permission and the setting are now handled together
+· The result screen can take you to the reminder settings through the parent check
+
+English and Japanese
+· Fixed the parent check question appearing in Korean, which made it impossible to answer
+· Fixed units reading like "1 times" in English

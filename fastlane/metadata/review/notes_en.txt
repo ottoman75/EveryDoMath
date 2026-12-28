@@ -1,4 +1,5 @@
-EveryDoMath 1.0.3 — App Review Notes
+EveryDoMath 1.0.4 — App Review Notes
+Same code as 1.0.3; adds EN/JA screenshots and EN/JA privacy policy.
 
 [PURPOSE]
 Mental-arithmetic drill for elementary children (grades 1-6) and their parents.
@@ -51,15 +52,15 @@ parent gate and leads to that setting.
 
 [EXTERNAL SERVICES]
 Firebase only: Anonymous Authentication (anonymous id so the server can verify who
-writes a leaderboard record; no email, phone or social login), Cloud Firestore
+writes a leaderboard record; no email/phone/social login), Cloud Firestore
 (leaderboard, family group, reports), Analytics and Crashlytics. Linked libraries
 are exactly FirebaseCore, FirebaseAuth, FirebaseFirestore, FirebaseAnalytics,
 FirebaseCrashlytics. No ad SDK, payment processor or AI service. NO IDFA —
 FirebaseAnalyticsIdentitySupport is deliberately not linked, because children use
-this app. Solving problems works offline.
+this app.
 
 [REGIONAL DIFFERENCES] None. Identical features and content in every region, one
-shared global leaderboard. The arithmetic is language-independent.
+shared global leaderboard.
 
 [REGULATED INDUSTRY / THIRD-PARTY MATERIAL] Neither applies. Every problem is
 generated algorithmically at runtime, not taken from a textbook or question bank.
