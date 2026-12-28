@@ -8,7 +8,9 @@ final class GateScreenshotTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        // 시드 없이는 첫 실행 화면에 머물러 홈 진입에 실패한다.
+        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR",
+                                UITestLaunch.seedData]
         app.launch()
     }
 
@@ -26,7 +28,10 @@ final class GateScreenshotTests: XCTestCase {
             let go = app.buttons["시작하기 →"]
             if go.waitForExistence(timeout: 5) { go.tap() }
         }
-        XCTAssertTrue(app.buttons["시작하기"].waitForExistence(timeout: 20), "홈 진입 실패")
+        // 방금 erase 한 시뮬레이터의 첫 앱 실행은 20초를 넘는다(실측 53초 실패,
+        // 따뜻한 기기에서는 42초 통과). 레이아웃 테스트는 erase 후에 돌려야
+        // 하므로 차가운 실행을 기준으로 잡는다.
+        XCTAssertTrue(app.buttons["시작하기"].waitForExistence(timeout: 60), "홈 진입 실패")
         sleep(1)
         snap("A_홈_버튼구성")
 

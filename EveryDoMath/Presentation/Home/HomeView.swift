@@ -19,13 +19,12 @@ struct HomeView: View {
                 VStack(spacing: 18) {
                     headerSection
 
-                    if viewModel.currentStreak > 0 {
-                        StreakFlameView(streak: viewModel.currentStreak)
-                    }
+                    StreakFlameView(streak: viewModel.currentStreak)
 
                     DailyChallengeCardView(
                         challenge: viewModel.dailyChallenge,
-                        todaySessionCount: viewModel.todaySessionCount
+                        todaySessionCount: viewModel.todaySessionCount,
+                        onTap: startGame
                     )
                     .padding(.horizontal, 20)
 
@@ -136,7 +135,13 @@ struct HomeView: View {
                 .foregroundColor(.appText)
                 .padding(.horizontal, 20)
 
-            GradeSelectorView(selectedGrade: Bindable(viewModel).selectedGrade)
+            // 선택을 프로필에 즉시 저장한다. Bindable 로 직접 묶으면
+            // selectedGrade 만 바뀌어 저장되지 않고, 홈으로 돌아올 때
+            // loadData() 가 저장된 값으로 되돌려 선택이 사라졌다.
+            GradeSelectorView(selectedGrade: Binding(
+                get: { viewModel.selectedGrade },
+                set: { viewModel.updatePreferredGrade($0) }
+            ))
         }
     }
 
@@ -188,11 +193,13 @@ struct HomeView: View {
 
     // MARK: - Start Button
 
+    private func startGame() {
+        let session = viewModel.createNewSession()
+        appState.navigationPath.append(AppDestination.game(session))
+    }
+
     private var startButton: some View {
-        Button {
-            let session = viewModel.createNewSession()
-            appState.navigationPath.append(AppDestination.game(session))
-        } label: {
+        Button(action: startGame) {
             HStack(spacing: 12) {
                 Image(systemName: "play.fill")
                     .font(.system(size: 22))

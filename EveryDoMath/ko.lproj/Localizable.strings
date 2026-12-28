@@ -59,7 +59,10 @@
 "result.leaderboard" = "리더보드 보기";
 "result.play_again" = "다시 하기";
 "result.go_home" = "홈으로";
-"result.share_text" = "EveryDoMath %@등급 · %d점 달성! #수학왕 #EveryDoMath";
+"result.challenge_done" = "오늘의 도전 달성!";
+"result.streak_hint" = "내일도 한 판이면 %d일 연속!";
+"result.enable_reminder" = "부모님께: 내일 알림 켜기";
+"result.share_text" = "%@ %@등급 · %d점 달성! #수학왕";
 
 /* Share Card */
 "sharecard.correct_label" = "정답";
@@ -76,6 +79,7 @@
 
 /* Streak */
 "streak.label" = "%d일 연속";
+"streak.start" = "오늘 첫 판으로 스트릭 시작!";
 
 /* Number Pad */
 "numpad.fraction_hint" = "분자 / 분모 형식으로 입력 (예: 5/6)";
@@ -212,6 +216,8 @@
 "gate.title" = "보호자 확인";
 "gate.subtitle" = "이 화면은 보호자용입니다.
 아래 문제를 풀어주세요.";
+"gate.question" = "%@ 곱하기 %@";
+"gate.numbers_11_19" = "십일,십이,십삼,십사,십오,십육,십칠,십팔,십구";
 "gate.placeholder" = "정답";
 "gate.hint" = "숫자로 입력하세요";
 "gate.wrong" = "답이 맞지 않습니다. 새 문제로 다시 시도하세요.";

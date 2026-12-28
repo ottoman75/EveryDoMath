@@ -59,7 +59,10 @@
 "result.leaderboard" = "リーダーボードを見る";
 "result.play_again" = "もう一度";
 "result.go_home" = "ホームへ";
-"result.share_text" = "EveryDoMath %@評価・%d点達成！#算数王 #EveryDoMath";
+"result.challenge_done" = "今日のチャレンジ達成！";
+"result.streak_hint" = "明日も1回で%d日連続！";
+"result.enable_reminder" = "保護者の方へ: リマインダーを設定";
+"result.share_text" = "%@ %@評価・%d点達成！#算数王";
 
 /* Share Card */
 "sharecard.correct_label" = "正解";
@@ -76,6 +79,7 @@
 
 /* Streak */
 "streak.label" = "%d日連続";
+"streak.start" = "今日の1回から連続記録スタート";
 
 /* Number Pad */
 "numpad.fraction_hint" = "分数で入力（例：5/6）";
@@ -212,6 +216,8 @@
 "gate.title" = "保護者の確認";
 "gate.subtitle" = "この画面は保護者向けです。
 下の問題を解いてください。";
+"gate.question" = "%@ かける %@";
+"gate.numbers_11_19" = "じゅういち,じゅうに,じゅうさん,じゅうよん,じゅうご,じゅうろく,じゅうなな,じゅうはち,じゅうきゅう";
 "gate.placeholder" = "答え";
 "gate.hint" = "数字で入力してください";
 "gate.wrong" = "正しくありません。新しい問題で再度お試しください。";

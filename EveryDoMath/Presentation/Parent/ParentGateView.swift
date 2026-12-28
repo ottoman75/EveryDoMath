@@ -6,8 +6,12 @@ import SwiftUI
 /// 아이가 마음대로 들어가면 안 된다.
 ///
 /// 주의: 이 앱은 수학 앱이라 아이가 앱 내 문제 수준은 전부 푼다. 그래서
-/// 숫자를 한글로 적어 **읽기 능력**을 요구하고, 두 자리 곱셈으로 난이도를
+/// 숫자를 글자로 적어 **읽기 능력**을 요구하고, 두 자리 곱셈으로 난이도를
 /// 앱 최고 학년(6학년 분수·소수)보다 위에 둔다.
+///
+/// 숫자 표기와 연산자는 반드시 현지화한다. 한국어로 박아두면 영어·일본어
+/// 사용자가 게이트를 통과할 수 없고, 그러면 부모 대시보드·학습 목표·알림
+/// 설정 전체에 도달할 방법이 없어진다.
 struct ParentGateView: View {
     let onPass: () -> Void
 
@@ -20,18 +24,22 @@ struct ParentGateView: View {
     struct Question {
         let a: Int, b: Int
         var answer: Int { a * b }
-        var text: String { "\(Self.korean(a)) 곱하기 \(Self.korean(b))" }
+        var text: String { L("gate.question", Self.spelled(a), Self.spelled(b)) }
 
         static func make() -> Question {
             Question(a: Int.random(in: 11...19), b: Int.random(in: 11...19))
         }
 
-        /// 11~19 를 한글로. 아이가 숫자만 보고 계산하지 못하게 한다.
-        static func korean(_ n: Int) -> String {
-            let ones = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"]
-            guard n >= 10, n < 20 else { return "\(n)" }
-            let r = n % 10
-            return r == 0 ? "십" : "십\(ones[r])"
+        /// 11~19 를 그 언어의 글자로. 아이가 숫자만 보고 계산하지 못하게 한다.
+        ///
+        /// `NumberFormatter.spellOut` 을 쓰지 않는다 — 로케일별 출력이
+        /// 보장되지 않아 표기가 흔들리면 게이트를 풀 수 없게 된다.
+        /// `gate.numbers_11_19` 는 11 부터 19 까지 아홉 개를 쉼표로 나열한다.
+        static func spelled(_ n: Int) -> String {
+            guard n >= 11, n <= 19 else { return "\(n)" }
+            let words = L("gate.numbers_11_19").split(separator: ",")
+            guard words.count == 9 else { return "\(n)" }
+            return String(words[n - 11])
         }
     }
 

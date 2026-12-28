@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 struct ResultView: View {
     let session: GameSession
@@ -7,6 +8,9 @@ struct ResultView: View {
 
     @State private var displayedScore: Int = 0
     @State private var showContent = false
+    @State private var showParentGate = false
+
+    @Environment(\.requestReview) private var requestReview
 
     init(session: GameSession) {
         self.session = session
@@ -38,6 +42,8 @@ struct ResultView: View {
                         newAchievementsSection
                     }
 
+                    tomorrowSection
+
                     actionButtons
                 }
                 .padding(.horizontal, 20)
@@ -46,12 +52,18 @@ struct ResultView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .fullScreenCover(isPresented: $showParentGate) {
+            ParentGateView {
+                appState.navigationPath.append(AppDestination.parentDashboard)
+            }
+        }
         .onAppear {
             viewModel.processResult()
             withAnimation(.easeOut(duration: 0.6).delay(0.2)) {
                 showContent = true
             }
             animateScore()
+            askForReviewIfEarned()
         }
     }
 
@@ -215,6 +227,82 @@ struct ResultView: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color.appCard.opacity(0.8))
         )
+    }
+
+    // MARK: - Tomorrow
+
+    /// 결과 화면의 다음 행동 네 개가 전부 "지금"(한 판 더·공유·리더보드·홈)
+    /// 이었다. 퍼널에서 가치가 가장 높은 지점이 세션 안쪽만 가리키고 있었고,
+    /// 그것이 2일차 복귀 0 의 구조적 원인이다. 여기서 "내일"을 만든다.
+    private var tomorrowSection: some View {
+        VStack(spacing: 14) {
+            if viewModel.didCompleteChallenge {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .foregroundColor(.appSuccess)
+                    Text("result.challenge_done")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(.appText)
+                }
+            }
+
+            // 스트릭을 여기서 처음 보여준다. 홈에서만 보여주면 사용자는
+            // 이어갈 것이 생겼다는 사실을 다음 실행에서야 알게 된다.
+            StreakFlameView(streak: viewModel.currentStreak)
+
+            Text(verbatim: L("result.streak_hint", viewModel.currentStreak + 1))
+                .font(.system(size: 13, design: .rounded))
+                .foregroundColor(.appSubtext)
+                .multilineTextAlignment(.center)
+
+            if !viewModel.isReminderEnabled {
+                // 여기서 알림 권한을 직접 묻지 않는다. 스토어 설명이
+                // "부모가 학습 알림을 켤 때만 물어봅니다" 와 "켜고 시각을
+                // 정하는 것은 부모 화면에서만 됩니다" 를 약속하고 있다.
+                // 그래서 권한 요청 대신 부모 화면으로 가는 길을 열어준다 —
+                // 고쳐야 했던 것은 요청 위치가 아니라 **도달 불가능성**이다.
+                // 전에는 홈에서 상호작용 9회를 거쳐야 닿았다.
+                Button {
+                    showParentGate = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "bell.badge.fill")
+                        Text("result.enable_reminder")
+                    }
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(Color.appWarning)
+                    )
+                }
+            }
+        }
+        .padding(.vertical, 18)
+        .padding(.horizontal, 20)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.appCard.opacity(0.8))
+        )
+    }
+
+    /// 잘한 판 직후에만 평점을 묻는다. 9주 동안 평점이 0건이었던 것은
+    /// 사용자가 적어서가 아니라 앱이 한 번도 묻지 않았기 때문이다.
+    private func askForReviewIfEarned() {
+        guard ReviewRequestPolicy.shouldAsk(
+            gameGrade: viewModel.gameGrade,
+            totalGamesPlayed: appState.profile?.totalGamesPlayed ?? 0,
+            isNewBestScore: viewModel.isNewBestScore
+        ) else { return }
+        ReviewRequestPolicy.markAsked()
+        // 점수 애니메이션이 끝난 뒤에 띄운다. 숫자가 올라가는 중에 겹치면
+        // 사용자가 결과를 보기 전에 시트를 닫게 된다.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            requestReview()
+        }
     }
 
     // MARK: - Action Buttons

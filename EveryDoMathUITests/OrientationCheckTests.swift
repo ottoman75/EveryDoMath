@@ -29,7 +29,11 @@ final class OrientationCheckTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        // 시드를 넣어 첫 실행 화면(ProfileSetupView)을 건너뛴다. 넣지 않으면
+        // 깨끗한 기기에서 홈에 도달하지 못해 「시작하기」를 찾을 수 없고,
+        // 시뮬레이터에 이전 데이터가 남아 있을 때만 통과한다.
+        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR",
+                                UITestLaunch.seedData]
         app.launch()
     }
 

@@ -15,6 +15,19 @@ import SwiftUI
 // 출시 빌드(Release)에는 이 코드 자체가 컴파일되지 않는다.
 enum UITestSeed {
 
+    /// 스크린샷에 쓰는 보여주기용 별명.
+    ///
+    /// 한국어 이름을 고정해 두면 영어·일본어 스토어 스크린샷에
+    /// 「Hello, 수학왕!」 처럼 섞여 나온다. 실행 언어에 맞춘다.
+    /// 이 파일은 DEBUG + 시뮬레이터에서만 컴파일되므로 출시 빌드에 들어가지 않는다.
+    static var showcaseNickname: String {
+        switch Locale.preferredLanguages.first?.split(separator: "-").first.map(String.init) {
+        case "en": return "MathStar"
+        case "ja": return "さんすう王"
+        default:   return "수학왕"
+        }
+    }
+
     static let launchArgument = "-UITestSeedData"
 
     /// 결과 화면을 바로 띄워 달라는 요청. 결과 화면은 20문제를 다 풀어야 도달하는데,
@@ -48,7 +61,11 @@ enum UITestSeed {
         let gameRepo = GameRepository()
 
         // 프로필 — 이미 있으면 통계만 덮어쓴다
-        var profile = profileRepo.loadProfile() ?? PlayerProfile(nickname: "수학왕", preferredGrade: .grade4)
+        var profile = profileRepo.loadProfile()
+            ?? PlayerProfile(nickname: showcaseNickname, preferredGrade: .grade4)
+        // 이미 있으면 별명도 언어에 맞춰 덮어쓴다. 스토어 스크린샷에
+        // 「Hello, 수학왕!」 처럼 다른 언어 이름이 섞이면 안 된다.
+        profile.nickname = showcaseNickname
         profile.totalGamesPlayed = 47
         profile.bestScore = 920
         profile.totalXP = 1840
@@ -120,6 +137,25 @@ enum UITestSeed {
         // 여기서 미리 넣으면 부모 대시보드의 연산별 정답률 집계에 섞인다. 이 세션의
         // 오답 2개는 섞인 문제 순서에 따라 매번 다른 연산에 떨어져서, 위에서 결정적으로
         // 만든 정답률이 다시 흔들렸다 (실측: ×66 → 69 → 70).
+        // 업적을 비운다.
+        //
+        // 시드는 프로필·일별기록·세션을 덮어쓰면서 업적은 건드리지 않고 있었다.
+        // 그런데 `ResultView` 가 뜨면 `processResult()` 가 업적을 해금해 저장하고,
+        // 그것이 **다음 실행까지 남는다**. 그러면 홈에 「최근 업적」 구역이 생겨
+        // 콘텐츠가 한 화면을 넘고, 하단 리더보드 버튼이 잘린다.
+        //
+        // 결과 화면을 띄우는 테스트를 한 번이라도 먼저 돌리면 그 뒤의 홈
+        // 스크린샷 테스트가 실패했다. 단독으로는 통과하고 전체 실행에서만
+        // 실패해서, 원인을 레이아웃 변경으로 오해하기 쉽다.
+        //
+        // 시드의 목적은 **매 실행을 같은 상태로 만드는 것**이다. 덮어쓰지 않는
+        // 항목이 하나라도 남아 있으면 그 목적이 깨진다.
+        profileRepo.saveAchievements([])
+
+        // 오늘의 도전도 초기화한다. 완료 표시가 남으면 카드 모양이 달라져
+        // 스크린샷이 실행마다 다르게 찍힌다.
+        DailyChallengeRepository().save(DailyChallenge.today())
+
         showcaseSession = makeShowcaseSession()
     }
 

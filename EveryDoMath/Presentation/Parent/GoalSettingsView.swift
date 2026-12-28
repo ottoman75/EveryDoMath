@@ -5,6 +5,7 @@ struct GoalSettingsView: View {
     var onSave: (LearningGoal) -> Void
 
     @State private var draft: LearningGoal
+    @State private var isSaving = false
 
     init(goal: Binding<LearningGoal>, onSave: @escaping (LearningGoal) -> Void) {
         _goal = goal
@@ -88,17 +89,7 @@ struct GoalSettingsView: View {
                             Toggle("", isOn: $draft.isReminderEnabled)
                                 .labelsHidden()
                                 .tint(.appPrimaryStart)
-                                .onChange(of: draft.isReminderEnabled) { _, isOn in
-                                    // 알림 권한은 여기서만 요청한다. 부모가 켜겠다고
-                                    // 한 순간이 요청할 자격이 생기는 유일한 시점이다.
-                                    guard isOn else { return }
-                                    Task {
-                                        let granted = await NotificationManager.shared.requestPermission()
-                                        // 거부당했는데 토글이 켜진 채로 남으면 화면이
-                                        // 오지 않을 알림을 온다고 말하게 된다.
-                                        if !granted { draft.isReminderEnabled = false }
-                                    }
-                                }
+
                         }
 
                         if draft.isReminderEnabled {
@@ -115,7 +106,25 @@ struct GoalSettingsView: View {
                 }
 
                 Button {
-                    onSave(draft)
+                    // 권한 요청과 저장을 한 동작으로 묶는다. 토글에서 바로
+                    // 요청하면, 저장하지 않고 나갔을 때 권한은 소비됐는데
+                    // 설정은 꺼진 채로 남아 알림이 오지 않는다. 그 상태를
+                    // 사용자가 알아차릴 방법이 없다.
+                    guard draft.isReminderEnabled else {
+                        onSave(draft)
+                        return
+                    }
+                    isSaving = true
+                    Task {
+                        let granted = await NotificationManager.shared.requestPermission()
+                        // 거부당하면 알림만 끄고 나머지 설정은 저장한다.
+                        // 켜진 채로 저장하면 화면이 오지 않을 알림을 온다고 말한다.
+                        var toSave = draft
+                        if !granted { toSave.isReminderEnabled = false }
+                        draft = toSave
+                        isSaving = false
+                        onSave(toSave)
+                    }
                 } label: {
                     Text("goal.settings.save")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
@@ -131,6 +140,9 @@ struct GoalSettingsView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
+                // 권한 창이 떠 있는 동안 중복 저장을 막는다.
+                .disabled(isSaving)
+                .opacity(isSaving ? 0.6 : 1)
             }
             .padding(20)
         }
