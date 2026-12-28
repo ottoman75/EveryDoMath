@@ -15,6 +15,19 @@ import SwiftUI
 // 출시 빌드(Release)에는 이 코드 자체가 컴파일되지 않는다.
 enum UITestSeed {
 
+    /// 스크린샷에 쓰는 보여주기용 별명.
+    ///
+    /// 한국어 이름을 고정해 두면 영어·일본어 스토어 스크린샷에
+    /// 「Hello, 수학왕!」 처럼 섞여 나온다. 실행 언어에 맞춘다.
+    /// 이 파일은 DEBUG + 시뮬레이터에서만 컴파일되므로 출시 빌드에 들어가지 않는다.
+    static var showcaseNickname: String {
+        switch Locale.preferredLanguages.first?.split(separator: "-").first.map(String.init) {
+        case "en": return "MathStar"
+        case "ja": return "さんすう王"
+        default:   return "수학왕"
+        }
+    }
+
     static let launchArgument = "-UITestSeedData"
 
     /// 결과 화면을 바로 띄워 달라는 요청. 결과 화면은 20문제를 다 풀어야 도달하는데,
@@ -48,7 +61,11 @@ enum UITestSeed {
         let gameRepo = GameRepository()
 
         // 프로필 — 이미 있으면 통계만 덮어쓴다
-        var profile = profileRepo.loadProfile() ?? PlayerProfile(nickname: "수학왕", preferredGrade: .grade4)
+        var profile = profileRepo.loadProfile()
+            ?? PlayerProfile(nickname: showcaseNickname, preferredGrade: .grade4)
+        // 이미 있으면 별명도 언어에 맞춰 덮어쓴다. 스토어 스크린샷에
+        // 「Hello, 수학왕!」 처럼 다른 언어 이름이 섞이면 안 된다.
+        profile.nickname = showcaseNickname
         profile.totalGamesPlayed = 47
         profile.bestScore = 920
         profile.totalXP = 1840
