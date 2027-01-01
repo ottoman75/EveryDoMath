@@ -24,7 +24,9 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-				<!-- ───────── 아래는 Firebase Analytics / Crashlytics 가 수집한다 ─────────
+			</array>
+		</dict>
+		<!-- ───────── 아래는 Firebase Analytics / Crashlytics 가 수집한다 ─────────
 		     1.0.1 에서 추가했다. SDK 들이 각자 PrivacyInfo 를 포함하지만,
 		     앱이 그것을 켜서 수집이 일어나므로 여기에도 적어 둔다.
 		     과소 신고보다 중복 신고가 낫다. -->
@@ -64,8 +66,6 @@
 			<key>NSPrivacyCollectedDataTypeTracking</key><false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array><string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string></array>
-		</dict>
-	</array>
 		</dict>
 		<!-- 사용자가 지은 별명. 리더보드에 표시된다. -->
 		<dict>
