@@ -14,10 +14,19 @@ final class RemoteLeaderboardRepository {
     // MARK: - 점수 업로드
 
     /// 현재 점수가 Firestore에 저장된 최고 점수보다 높을 때만 업데이트
-    func uploadScore(nickname: String, grade: Grade, score: Int, gameGrade: GameGrade, correctCount: Int) {
+    ///
+    /// - Returns: 업로드를 시도했으면 true. 테스트 실행이거나 로그인 전이라
+    ///   건너뛰었으면 false.
+    @discardableResult
+    func uploadScore(nickname: String, grade: Grade, score: Int, gameGrade: GameGrade, correctCount: Int) -> Bool {
+        // 테스트 실행의 기록이 운영 리더보드에 섞이지 않게 한다(RemoteUploadPolicy 참조)
+        guard RemoteUploadPolicy.allowsUploadInCurrentProcess else {
+            print("ℹ️ [RemoteLeaderboard] 테스트 실행이라 업로드를 건너뛴다")
+            return false
+        }
         guard let userId = UserIdentityRepository.shared.userId else {
             print("ℹ️ [RemoteLeaderboard] 로그인 전이라 업로드를 건너뛴다")
-            return
+            return false
         }
         let docRef = db.collection(collection).document(userId)
 
@@ -53,6 +62,7 @@ final class RemoteLeaderboardRepository {
                 print("✅ [RemoteLeaderboard] 점수 업로드 완료 — score: \(score)")
             }
         }
+        return true
     }
 
     // MARK: - 삭제
